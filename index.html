@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f1d32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TK Puzzles">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>The Ultimate Logic Puzzle Challenge — TK Puzzle Studio</title>
+<style>
+  :root {
+    --navy-950: #091322;
+    --navy-900: #0f1d32;
+    --navy-800: #162742;
+    --navy-700: #1e3456;
+    --gold-500: #d1ad6c;
+    --gold-400: #e0c084;
+    --gold-600: #b58f4c;
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-400: #94a3b8;
+    --slate-600: #475569;
+    --slate-800: #1e293b;
+    --blue-600: #2563eb;
+    --blue-50: #eff6ff;
+    --blue-100: #dbeafe;
+    --red-600: #dc2626;
+    --red-100: #fee2e2;
+    --green-600: #16a34a;
+    --green-100: #dcfce7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--navy-950);
+    color: var(--slate-100);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Header */
+  header {
+    background: var(--navy-900);
+    border-bottom: 1px solid rgba(209, 173, 108, 0.25);
+    padding: 12px 16px;
+  }
+  .header-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--navy-800);
+    border: 1.5px solid var(--gold-500);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--gold-500);
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+  .brand-text h1 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.3px;
+  }
+  .brand-text p {
+    font-size: 11px;
+    color: var(--gold-400);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .progress-pill {
+    background: rgba(209, 173, 108, 0.14);
+    border: 1px solid rgba(209, 173, 108, 0.4);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--gold-400);
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-pill {
+    background: var(--navy-800);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold-400);
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+  .timer-pill.visible { display: flex; }
+  .icon-btn {
+    background: var(--navy-800);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--slate-100);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .icon-btn:hover { background: var(--navy-700); border-color: var(--gold-500); }
+
+  /* Main layout */
+  main {
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 16px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1;
+  }
+
+  .view-section { display: none; flex-direction: column; gap: 18px; }
+  .view-section.active { display: flex; }
+
+  /* Home Menu */
+  .hero-banner {
+    background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+    border: 1px solid rgba(209, 173, 108, 0.3);
+    border-radius: 16px;
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hero-kicker {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gold-400);
+  }
+  .hero-title {
+    font-size: clamp(22px, 4vw, 28px);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.2;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: var(--slate-200);
+    max-width: 620px;
+    line-height: 1.5;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .continue-btn {
+    background: var(--gold-500);
+    color: var(--navy-950);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s, transform 0.12s;
+  }
+  .continue-btn:hover { background: var(--gold-400); }
+  .continue-btn:active { transform: scale(0.98); }
+
+  .game-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+  }
+  .game-card {
+    background: var(--navy-900);
+    border: 1.5px solid rgba(209, 173, 108, 0.22);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .game-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold-500);
+    background: var(--navy-800);
+  }
+  .game-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .game-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--navy-800);
+    border: 1px solid rgba(209, 173, 108, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-400);
+    flex-shrink: 0;
+  }
+  .game-count-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    color: var(--gold-400);
+  }
+  .game-card h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .game-card p {
+    font-size: 13px;
+    color: var(--slate-400);
+    line-height: 1.45;
+    flex: 1;
+  }
+  .game-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-400);
+  }
+
+  /* Submenu: Difficulty */
+  .sub-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .back-btn {
+    background: var(--navy-800);
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #fff;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .back-btn:hover { border-color: var(--gold-500); background: var(--navy-700); }
+
+  .submenu-header {
+    background: var(--navy-900);
+    border: 1px solid rgba(209, 173, 108, 0.25);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .submenu-header h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .submenu-header p {
+    font-size: 13px;
+    color: var(--slate-400);
+    margin-top: 3px;
+  }
+
+  .difficulty-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .diff-card {
+    background: var(--navy-900);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .diff-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .diff-badge {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .diff-Easy { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+  .diff-Medium { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+  .diff-Hard { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+  .diff-Expert { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+  .diff-puzzles {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .diff-puzzle-btn {
+    width: 100%;
+    background: var(--navy-800);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #fff;
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    transition: all 0.15s;
+    text-align: left;
+  }
+  .diff-puzzle-btn:hover {
+    border-color: var(--gold-500);
+    background: var(--navy-700);
+  }
+  .diff-puzzle-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .diff-puzzle-sub {
+    font-size: 11.5px;
+    color: var(--slate-400);
+    font-weight: 500;
+  }
+  .play-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold-400);
+    white-space: nowrap;
+  }
+  .play-pill.solved {
+    color: #4ade80;
+  }
+
+  /* Play View */
+  .play-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .play-nav-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .puzzle-badge-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold-400);
+    background: rgba(209, 173, 108, 0.14);
+    border: 1px solid rgba(209, 173, 108, 0.35);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  /* Workspace card */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (min-width: 760px) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr) 275px;
+    }
+  }
+
+  .board-card {
+    background: var(--navy-900);
+    border: 1px solid rgba(209, 173, 108, 0.22);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .board-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .board-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .board-sub {
+    font-size: 12px;
+    color: var(--slate-400);
+  }
+
+  /* Grid Container */
+  .grid-wrap {
+    width: 100%;
+    max-width: 470px;
+    aspect-ratio: 1 / 1;
+    background: #fff;
+    border: 3px solid #0f172a;
+    border-radius: 4px;
+    display: grid;
+    user-select: none;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+  }
+
+  .cell {
+    position: relative;
+    border: 1px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: #ffffff;
+    color: var(--navy-950);
+    font-weight: 700;
+    transition: background 0.08s;
+    min-width: 0;
+    min-height: 0;
+  }
+  .cell.given {
+    background: #f8fafc;
+    color: #0f172a;
+    cursor: default;
+  }
+  .cell.user-val { color: var(--blue-600); }
+  .cell.peer { background: var(--blue-50); }
+  .cell.same-num { background: #dbeafe; }
+  .cell.selected { background: #fef08a !important; outline: 2px solid #eab308; outline-offset: -2px; z-index: 2; }
+  .cell.error { background: var(--red-100) !important; color: var(--red-600) !important; }
+
+  /* Sudoku thick borders */
+  .cell.s-right { border-right: 2.5px solid #0f172a; }
+  .cell.s-bottom { border-bottom: 2.5px solid #0f172a; }
+
+  /* Calcudoku thick cage borders */
+  .cell.k-top { border-top: 2.5px solid #0f172a; }
+  .cell.k-right { border-right: 2.5px solid #0f172a; }
+  .cell.k-bottom { border-bottom: 2.5px solid #0f172a; }
+  .cell.k-left { border-left: 2.5px solid #0f172a; }
+  .cage-label {
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    font-size: clamp(8.5px, 1.8vw, 11px);
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .grid-wrap.size-7 .cage-label {
+    font-size: clamp(8px, 1.5vw, 10px);
+    top: 1.5px;
+    left: 2.5px;
+  }
+
+  /* Kakuro black clue cells */
+  .cell.kakuro-block {
+    background: #1e293b;
+    border-color: #334155;
+    cursor: default;
+    overflow: hidden;
+  }
+  .kakuro-slash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .kakuro-h {
+    position: absolute;
+    top: 10%;
+    right: 10%;
+    font-size: clamp(8px, 1.7vw, 11px);
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1;
+  }
+  .kakuro-v {
+    position: absolute;
+    bottom: 10%;
+    left: 10%;
+    font-size: clamp(8px, 1.7vw, 11px);
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1;
+  }
+  .grid-wrap.size-10 .kakuro-h,
+  .grid-wrap.size-10 .kakuro-v {
+    font-size: clamp(7px, 1.4vw, 9.5px);
+    top: 8%;
+    right: 8%;
+  }
+  .grid-wrap.size-10 .kakuro-v {
+    top: auto;
+    right: auto;
+    bottom: 8%;
+    left: 8%;
+  }
+
+  /* Pencil Notes inside cell */
+  .notes-grid {
+    position: absolute;
+    inset: 1px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    pointer-events: none;
+  }
+  .note-digit {
+    font-size: clamp(7px, 1.5vw, 9px);
+    font-weight: 600;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  /* Controls Panel */
+  .controls-card {
+    background: var(--navy-900);
+    border: 1px solid rgba(209, 173, 108, 0.22);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  @media (min-width: 760px) {
+    .numpad { grid-template-columns: repeat(3, 1fr); }
+  }
+  .num-btn {
+    background: var(--navy-800);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #fff;
+    border-radius: 10px;
+    height: 46px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .num-btn:hover { background: var(--navy-700); border-color: var(--gold-500); }
+  .num-btn:active { transform: scale(0.96); }
+  .num-btn.clear-btn { font-size: 14px; color: var(--gold-400); }
+
+  .tool-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .action-btn {
+    background: var(--navy-800);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--slate-100);
+    border-radius: 10px;
+    padding: 10px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.12s;
+  }
+  .action-btn:hover { background: var(--navy-700); border-color: var(--gold-500); }
+  .action-btn.active {
+    background: var(--gold-500);
+    color: var(--navy-950);
+    border-color: var(--gold-400);
+  }
+  .action-btn.primary {
+    background: var(--gold-500);
+    color: var(--navy-950);
+    border-color: var(--gold-400);
+    font-weight: 700;
+    grid-column: span 2;
+  }
+  .action-btn.primary:hover { background: var(--gold-400); }
+
+  .status-toast {
+    min-height: 36px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: var(--navy-800);
+    color: var(--slate-200);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .status-toast.ok { background: rgba(22, 163, 74, 0.2); border-color: var(--green-600); color: #86efac; }
+  .status-toast.warn { background: rgba(220, 38, 38, 0.2); border-color: var(--red-600); color: #fca5a5; }
+
+  .shortcuts-hint {
+    font-size: 11px;
+    color: var(--slate-400);
+    text-align: center;
+    line-height: 1.4;
+  }
+  @media (max-width: 759px) {
+    .shortcuts-hint { display: none; }
+  }
+  @media (max-width: 520px) {
+    main { padding: 12px 10px 24px; gap: 12px; }
+    .board-card, .controls-card { padding: 10px; gap: 8px; }
+    .num-btn { height: 44px; font-size: 17px; }
+  }
+  button, .cell { touch-action: manipulation; }
+
+  footer {
+    text-align: center;
+    padding: 12px 16px 20px;
+    font-size: 11.5px;
+    color: var(--slate-400);
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 10, 20, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--navy-900);
+    border: 1.5px solid var(--gold-500);
+    border-radius: 14px;
+    max-width: 440px;
+    width: 100%;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .modal h2 { font-size: 18px; color: var(--gold-400); }
+  .modal p, .modal li { font-size: 13.5px; color: var(--slate-200); line-height: 1.5; }
+  .modal ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand" id="brandHomeBtn" title="Return to Main Menu">
+      <div class="brand-badge">TK</div>
+      <div class="brand-text">
+        <h1>TK Puzzle Studio</h1>
+        <p>The Ultimate Logic Puzzle Challenge &bull; Offline</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="progress-pill" id="solvedCounter">0 / 16 Solved</div>
+      <div class="timer-pill" id="timerDisplay">00:00</div>
+      <button class="icon-btn" id="soundToggleBtn" type="button">Sound: ON</button>
+      <button class="icon-btn" id="rulesBtn" type="button">How to Play</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- VIEW 1: HOME MENU -->
+  <section class="view-section active" id="homeView">
+    <div class="hero-banner">
+      <div class="hero-kicker">100% Offline &bull; Ad-Free Edition</div>
+      <h2 class="hero-title">Choose Your Logic Game</h2>
+      <p class="hero-sub">Select a puzzle category below to pick your difficulty level from Easy to Expert. All progress saves automatically on your device.</p>
+      <div class="hero-actions" id="heroActions"></div>
+    </div>
+
+    <div class="game-cards-grid" id="gameCardsGrid"></div>
+  </section>
+
+  <!-- VIEW 2: DIFFICULTY SUBMENU -->
+  <section class="view-section" id="difficultyView">
+    <div class="sub-nav">
+      <button class="back-btn" id="backToHomeBtn" type="button">&larr; Back to Games</button>
+    </div>
+    <div class="submenu-header" id="submenuHeader"></div>
+    <div class="difficulty-grid" id="difficultyGrid"></div>
+  </section>
+
+  <!-- VIEW 3: GAME BOARD -->
+  <section class="view-section" id="playView">
+    <div class="play-topbar">
+      <div class="play-nav-group">
+        <button class="back-btn" id="backToDiffBtn" type="button">&larr; Difficulty Menu</button>
+        <button class="back-btn" id="backToHomeFromPlayBtn" type="button">Home</button>
+      </div>
+      <div class="puzzle-badge-pill" id="playPuzzleBadge">Puzzle #1 &bull; Easy</div>
+    </div>
+
+    <div class="workspace">
+      <section class="board-card">
+        <div class="board-header">
+          <div>
+            <div class="board-title" id="puzzleTitle">Puzzle 1 — Easy Sudoku</div>
+            <div class="board-sub" id="puzzleRuleShort">Fill digits 1–9 in each row, column, and 3×3 box.</div>
+          </div>
+        </div>
+        <div class="grid-wrap" id="puzzleGrid"></div>
+      </section>
+
+      <aside class="controls-card">
+        <div class="numpad" id="numpad"></div>
+
+        <div class="tool-row">
+          <button class="action-btn" id="notesBtn" type="button">Notes: OFF</button>
+          <button class="action-btn" id="hintBtn" type="button">Hint</button>
+          <button class="action-btn" id="resetBtn" type="button">Reset</button>
+          <button class="action-btn" id="clearCellBtn" type="button">Erase Cell</button>
+          <button class="action-btn primary" id="checkBtn" type="button">Check Solution</button>
+        </div>
+
+        <div class="status-toast" id="statusToast">Select a cell to begin playing.</div>
+
+        <div class="shortcuts-hint">
+          Keyboard: 1–9 to type &bull; Arrow keys to move &bull; N for Notes &bull; Backspace to clear
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer>
+  &copy; 2026 TK Puzzle Studio &bull; Complete 16-Puzzle Offline Edition &bull; Ad-Free
+</footer>
+
+<!-- Rules Modal -->
+<div class="modal-backdrop" id="rulesModal">
+  <div class="modal">
+    <h2>How to Play</h2>
+    <ul>
+      <li><strong>Sudoku (9&times;9):</strong> Fill every row, column, and 3&times;3 box with digits 1&ndash;9 without repeating.</li>
+      <li><strong>Kakuro (5&times;5 to 10&times;10):</strong> Fill white cells with digits 1&ndash;9 so each horizontal or vertical run adds up to its clue without repeating a digit in that run.</li>
+      <li><strong>Calcudoku (4&times;4 to 7&times;7):</strong> Fill each row and column with digits 1&ndash;N without repeating, so each bold cage produces its target using +, &minus;, &times;, or &divide;.</li>
+    </ul>
+    <div class="modal-actions">
+      <button class="action-btn primary" id="closeRulesBtn" type="button" style="grid-column:auto; padding:8px 18px;">Got it</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Confirmation Modal -->
+<div class="modal-backdrop" id="resetModal">
+  <div class="modal">
+    <h2>Reset Puzzle?</h2>
+    <p>This will clear all numbers and notes you entered on the current puzzle.</p>
+    <div class="modal-actions">
+      <button class="action-btn" id="cancelResetBtn" type="button">Cancel</button>
+      <button class="action-btn primary" id="confirmResetBtn" type="button" style="grid-column:auto; padding:8px 18px;">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- Victory Modal -->
+<div class="modal-backdrop" id="winModal">
+  <div class="modal">
+    <h2>Puzzle Solved!</h2>
+    <p id="winMessage">Great deduction! You completed this puzzle.</p>
+    <div class="modal-actions">
+      <button class="action-btn" id="winToMenuBtn" type="button">Difficulty Menu</button>
+      <button class="action-btn primary" id="nextPuzzleBtn" type="button" style="grid-column:auto; padding:8px 18px;">Next Puzzle</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PUZZLE_DATA = {"puzzles": [{"id": "p1", "num": 1, "type": "sudoku", "title": "Puzzle 1 \u2014 Easy Sudoku", "level": "Easy", "size": 9, "givens": [[0, 1, 6, 2, 7, 5, 0, 9, 0], [2, 0, 9, 0, 8, 0, 6, 7, 0], [0, 0, 0, 0, 0, 0, 0, 2, 0], [9, 0, 7, 0, 0, 0, 0, 8, 3], [4, 0, 0, 8, 0, 7, 9, 5, 0], [0, 0, 8, 4, 3, 0, 1, 0, 0], [0, 0, 2, 7, 0, 0, 0, 4, 0], [6, 0, 0, 0, 9, 4, 0, 0, 8], [1, 8, 4, 6, 0, 2, 0, 3, 0]], "sol": [[8, 1, 6, 2, 7, 5, 3, 9, 4], [2, 4, 9, 1, 8, 3, 6, 7, 5], [7, 5, 3, 9, 4, 6, 8, 2, 1], [9, 6, 7, 5, 2, 1, 4, 8, 3], [4, 3, 1, 8, 6, 7, 9, 5, 2], [5, 2, 8, 4, 3, 9, 1, 6, 7], [3, 9, 2, 7, 1, 8, 5, 4, 6], [6, 7, 5, 3, 9, 4, 2, 1, 8], [1, 8, 4, 6, 5, 2, 7, 3, 9]]}, {"id": "p2", "num": 2, "type": "kakuro", "title": "Puzzle 2 \u2014 Easy Kakuro (5\u00d75)", "level": "Easy", "size": 5, "mask": [[0, 0, 0, 0, 0], [0, 1, 1, 0, 0], [0, 1, 1, 1, 0], [0, 0, 1, 1, 1], [0, 0, 0, 1, 1]], "hClues": {"1,0": 8, "2,0": 20, "3,1": 7, "4,2": 8}, "vClues": {"0,1": 4, "0,2": 17, "1,3": 11, "2,4": 11}, "sol": [[0, 0, 0, 0, 0], [0, 1, 7, 0, 0], [0, 3, 9, 8, 0], [0, 0, 1, 2, 4], [0, 0, 0, 1, 7]]}, {"id": "p3", "num": 3, "type": "calcudoku", "title": "Puzzle 3 \u2014 Easy Calcudoku (4\u00d74)", "level": "Easy", "size": 4, "cages": [{"cells": [[2, 0], [1, 0], [0, 0], [1, 1]], "target": 6, "op": "\u00d7"}, {"cells": [[1, 3], [0, 3], [1, 2]], "target": 24, "op": "\u00d7"}, {"cells": [[3, 1], [2, 1]], "target": 5, "op": "+"}, {"cells": [[3, 3], [3, 2], [2, 3]], "target": 12, "op": "\u00d7"}, {"cells": [[3, 0]], "target": 4, "op": ""}, {"cells": [[2, 2]], "target": 1, "op": ""}, {"cells": [[0, 2], [0, 1]], "target": 2, "op": "\u00f7"}], "sol": [[1, 4, 2, 3], [3, 1, 4, 2], [2, 3, 1, 4], [4, 2, 3, 1]]}, {"id": "p4", "num": 4, "type": "sudoku", "title": "Puzzle 4 \u2014 Easy Sudoku", "level": "Easy", "size": 9, "givens": [[0, 4, 1, 5, 0, 0, 6, 0, 0], [0, 0, 0, 0, 6, 1, 0, 0, 0], [6, 0, 0, 2, 0, 9, 0, 3, 0], [0, 0, 0, 0, 0, 3, 2, 0, 0], [1, 9, 2, 4, 0, 5, 0, 0, 6], [3, 6, 0, 8, 1, 0, 0, 0, 5], [0, 0, 5, 9, 0, 0, 7, 0, 3], [0, 3, 0, 0, 5, 7, 0, 4, 8], [4, 7, 0, 0, 0, 6, 0, 0, 2]], "sol": [[7, 4, 1, 5, 3, 8, 6, 2, 9], [9, 2, 3, 7, 6, 1, 8, 5, 4], [6, 5, 8, 2, 4, 9, 1, 3, 7], [5, 8, 4, 6, 9, 3, 2, 7, 1], [1, 9, 2, 4, 7, 5, 3, 8, 6], [3, 6, 7, 8, 1, 2, 4, 9, 5], [8, 1, 5, 9, 2, 4, 7, 6, 3], [2, 3, 6, 1, 5, 7, 9, 4, 8], [4, 7, 9, 3, 8, 6, 5, 1, 2]]}, {"id": "p5", "num": 5, "type": "sudoku", "title": "Puzzle 5 \u2014 Medium Sudoku", "level": "Medium", "size": 9, "givens": [[0, 0, 4, 0, 1, 7, 0, 0, 0], [3, 0, 0, 0, 0, 0, 7, 2, 4], [5, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 7, 8, 0, 0, 4, 1, 3], [0, 5, 1, 6, 0, 0, 0, 0, 7], [0, 8, 0, 0, 0, 0, 0, 6, 0], [0, 0, 5, 0, 3, 1, 9, 8, 2], [0, 0, 0, 5, 0, 4, 3, 7, 0], [0, 0, 0, 0, 0, 6, 0, 4, 0]], "sol": [[8, 2, 4, 3, 1, 7, 6, 5, 9], [3, 1, 6, 9, 5, 8, 7, 2, 4], [5, 7, 9, 4, 6, 2, 1, 3, 8], [9, 6, 7, 8, 2, 5, 4, 1, 3], [2, 5, 1, 6, 4, 3, 8, 9, 7], [4, 8, 3, 1, 7, 9, 2, 6, 5], [6, 4, 5, 7, 3, 1, 9, 8, 2], [1, 9, 2, 5, 8, 4, 3, 7, 6], [7, 3, 8, 2, 9, 6, 5, 4, 1]]}, {"id": "p6", "num": 6, "type": "kakuro", "title": "Puzzle 6 \u2014 Medium Kakuro (6\u00d76)", "level": "Medium", "size": 6, "mask": [[0, 0, 0, 0, 0, 0], [0, 1, 1, 0, 1, 1], [0, 1, 1, 1, 1, 1], [0, 0, 1, 1, 1, 0], [0, 1, 1, 1, 1, 1], [0, 1, 1, 0, 1, 1]], "hClues": {"1,0": 3, "1,3": 15, "2,0": 25, "3,1": 6, "4,0": 27, "5,0": 10, "5,3": 17}, "vClues": {"0,1": 5, "3,1": 16, "0,2": 23, "1,3": 18, "0,4": 20, "0,5": 11, "3,5": 10}, "sol": [[0, 0, 0, 0, 0, 0], [0, 1, 2, 0, 6, 9], [0, 4, 9, 7, 3, 2], [0, 0, 3, 2, 1, 0], [0, 7, 8, 9, 2, 1], [0, 9, 1, 0, 8, 9]]}, {"id": "p7", "num": 7, "type": "calcudoku", "title": "Puzzle 7 \u2014 Medium Calcudoku (5\u00d75)", "level": "Medium", "size": 5, "cages": [{"cells": [[2, 1], [3, 1], [4, 1], [2, 0]], "target": 11, "op": "+"}, {"cells": [[0, 1], [0, 0]], "target": 1, "op": "-"}, {"cells": [[4, 0], [3, 0]], "target": 1, "op": "-"}, {"cells": [[4, 4]], "target": 5, "op": ""}, {"cells": [[1, 1], [1, 0], [1, 2], [0, 2]], "target": 15, "op": "+"}, {"cells": [[3, 3], [3, 4]], "target": 1, "op": "-"}, {"cells": [[0, 3], [0, 4], [1, 4]], "target": 4, "op": "\u00d7"}, {"cells": [[1, 3], [2, 3], [2, 4]], "target": 8, "op": "+"}, {"cells": [[3, 2], [4, 2], [4, 3]], "target": 24, "op": "\u00d7"}, {"cells": [[2, 2]], "target": 1, "op": ""}], "sol": [[4, 5, 3, 2, 1], [3, 4, 5, 1, 2], [5, 2, 1, 4, 3], [1, 3, 2, 5, 4], [2, 1, 4, 3, 5]]}, {"id": "p8", "num": 8, "type": "sudoku", "title": "Puzzle 8 \u2014 Medium Sudoku", "level": "Medium", "size": 9, "givens": [[3, 0, 0, 0, 0, 9, 0, 0, 0], [9, 1, 8, 0, 0, 0, 0, 2, 0], [0, 4, 6, 0, 8, 0, 3, 9, 0], [0, 0, 4, 0, 0, 7, 0, 0, 0], [0, 0, 0, 6, 3, 0, 9, 0, 0], [0, 0, 2, 0, 5, 0, 0, 1, 0], [0, 0, 9, 7, 0, 8, 1, 0, 0], [0, 5, 0, 0, 6, 0, 0, 0, 0], [1, 0, 0, 0, 9, 0, 0, 6, 8]], "sol": [[3, 7, 5, 2, 4, 9, 6, 8, 1], [9, 1, 8, 3, 7, 6, 4, 2, 5], [2, 4, 6, 5, 8, 1, 3, 9, 7], [6, 9, 4, 8, 1, 7, 5, 3, 2], [5, 8, 1, 6, 3, 2, 9, 7, 4], [7, 3, 2, 9, 5, 4, 8, 1, 6], [4, 6, 9, 7, 2, 8, 1, 5, 3], [8, 5, 7, 1, 6, 3, 2, 4, 9], [1, 2, 3, 4, 9, 5, 7, 6, 8]]}, {"id": "p9", "num": 9, "type": "sudoku", "title": "Puzzle 9 \u2014 Hard Sudoku", "level": "Hard", "size": 9, "givens": [[0, 0, 0, 8, 0, 0, 0, 2, 0], [0, 0, 6, 0, 9, 4, 0, 0, 0], [0, 0, 0, 0, 0, 3, 0, 0, 0], [0, 9, 0, 0, 1, 2, 8, 6, 0], [2, 0, 0, 9, 0, 0, 0, 0, 0], [0, 7, 0, 0, 0, 0, 1, 0, 0], [0, 0, 0, 4, 0, 0, 3, 0, 5], [7, 3, 0, 0, 6, 9, 0, 0, 0], [0, 5, 0, 3, 0, 0, 0, 8, 6]], "sol": [[3, 1, 7, 8, 5, 6, 4, 2, 9], [5, 8, 6, 2, 9, 4, 7, 3, 1], [9, 4, 2, 1, 7, 3, 6, 5, 8], [4, 9, 5, 7, 1, 2, 8, 6, 3], [2, 6, 1, 9, 3, 8, 5, 4, 7], [8, 7, 3, 6, 4, 5, 1, 9, 2], [6, 2, 9, 4, 8, 1, 3, 7, 5], [7, 3, 8, 5, 6, 9, 2, 1, 4], [1, 5, 4, 3, 2, 7, 9, 8, 6]]}, {"id": "p10", "num": 10, "type": "kakuro", "title": "Puzzle 10 \u2014 Hard Kakuro (8\u00d78)", "level": "Hard", "size": 8, "mask": [[0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 1, 0, 0, 1, 1, 0], [0, 1, 1, 1, 0, 1, 1, 1], [0, 0, 1, 1, 1, 1, 0, 1], [0, 1, 1, 1, 1, 1, 1, 0], [0, 1, 1, 0, 1, 1, 1, 1], [0, 0, 1, 1, 1, 0, 1, 1], [0, 1, 1, 0, 0, 1, 1, 0]], "hClues": {"1,0": 11, "1,4": 8, "2,0": 19, "2,4": 24, "3,1": 16, "3,6": 3, "4,0": 25, "5,0": 5, "5,3": 15, "6,1": 20, "6,5": 11, "7,0": 7, "7,4": 8}, "vClues": {"0,1": 13, "3,1": 3, "6,1": 2, "0,2": 32, "1,3": 16, "5,3": 9, "2,4": 11, "0,5": 31, "6,5": 6, "0,6": 16, "3,6": 18, "1,7": 11, "4,7": 4}, "sol": [[0, 0, 0, 0, 0, 0, 0, 0], [0, 9, 2, 0, 0, 1, 7, 0], [0, 4, 9, 6, 0, 7, 9, 8], [0, 0, 1, 2, 5, 8, 0, 3], [0, 2, 3, 8, 1, 6, 5, 0], [0, 1, 4, 0, 2, 9, 3, 1], [0, 0, 8, 9, 3, 0, 8, 3], [0, 2, 5, 0, 0, 6, 2, 0]]}, {"id": "p11", "num": 11, "type": "calcudoku", "title": "Puzzle 11 \u2014 Hard Calcudoku (6\u00d76)", "level": "Hard", "size": 6, "cages": [{"cells": [[1, 5], [2, 5], [2, 4]], "target": 90, "op": "\u00d7"}, {"cells": [[1, 2], [1, 1]], "target": 2, "op": "-"}, {"cells": [[0, 4], [1, 4]], "target": 4, "op": "\u00f7"}, {"cells": [[3, 1], [2, 1]], "target": 3, "op": "+"}, {"cells": [[3, 4], [3, 5], [4, 4]], "target": 13, "op": "+"}, {"cells": [[5, 0], [5, 1], [4, 0]], "target": 13, "op": "+"}, {"cells": [[5, 3], [4, 3], [5, 4], [5, 2]], "target": 11, "op": "+"}, {"cells": [[5, 5], [4, 5]], "target": 2, "op": "\u00f7"}, {"cells": [[3, 3], [3, 2]], "target": 7, "op": "+"}, {"cells": [[2, 0], [3, 0]], "target": 9, "op": "+"}, {"cells": [[1, 0], [0, 0], [0, 1]], "target": 30, "op": "\u00d7"}, {"cells": [[0, 3], [1, 3]], "target": 18, "op": "\u00d7"}, {"cells": [[2, 2], [2, 3]], "target": 5, "op": "\u00f7"}, {"cells": [[4, 2], [4, 1]], "target": 7, "op": "+"}, {"cells": [[0, 2]], "target": 2, "op": ""}, {"cells": [[0, 5]], "target": 1, "op": ""}], "sol": [[3, 5, 2, 6, 4, 1], [2, 4, 6, 3, 1, 5], [4, 2, 1, 5, 6, 3], [5, 1, 3, 4, 2, 6], [6, 3, 4, 1, 5, 2], [1, 6, 5, 2, 3, 4]]}, {"id": "p12", "num": 12, "type": "sudoku", "title": "Puzzle 12 \u2014 Hard Sudoku", "level": "Hard", "size": 9, "givens": [[6, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 7, 0, 0, 0, 3, 4, 0], [8, 9, 0, 0, 3, 0, 0, 5, 0], [4, 0, 0, 0, 6, 0, 0, 0, 0], [9, 3, 0, 0, 1, 8, 0, 0, 0], [0, 0, 0, 0, 9, 0, 0, 0, 2], [0, 0, 0, 0, 0, 0, 0, 2, 6], [0, 0, 0, 0, 0, 5, 7, 0, 3], [0, 0, 2, 0, 0, 6, 9, 0, 0]], "sol": [[6, 4, 3, 7, 5, 1, 2, 9, 8], [2, 5, 7, 6, 8, 9, 3, 4, 1], [8, 9, 1, 4, 3, 2, 6, 5, 7], [4, 2, 8, 5, 6, 7, 1, 3, 9], [9, 3, 6, 2, 1, 8, 5, 7, 4], [7, 1, 5, 3, 9, 4, 8, 6, 2], [5, 8, 9, 1, 7, 3, 4, 2, 6], [1, 6, 4, 9, 2, 5, 7, 8, 3], [3, 7, 2, 8, 4, 6, 9, 1, 5]]}, {"id": "p13", "num": 13, "type": "sudoku", "title": "Puzzle 13 \u2014 Expert Sudoku", "level": "Expert", "size": 9, "givens": [[5, 0, 0, 0, 2, 0, 0, 4, 0], [0, 0, 0, 0, 1, 0, 8, 0, 0], [3, 2, 1, 0, 0, 0, 0, 0, 0], [8, 6, 0, 0, 5, 0, 0, 0, 2], [0, 0, 0, 8, 0, 3, 0, 0, 0], [0, 0, 0, 0, 0, 0, 7, 0, 0], [0, 0, 0, 0, 0, 2, 0, 1, 7], [0, 0, 0, 5, 0, 0, 0, 0, 0], [0, 5, 9, 4, 0, 8, 0, 0, 0]], "sol": [[5, 8, 7, 3, 2, 9, 6, 4, 1], [4, 9, 6, 7, 1, 5, 8, 2, 3], [3, 2, 1, 6, 8, 4, 9, 7, 5], [8, 6, 4, 1, 5, 7, 3, 9, 2], [2, 7, 5, 8, 9, 3, 1, 6, 4], [9, 1, 3, 2, 4, 6, 7, 5, 8], [6, 4, 8, 9, 3, 2, 5, 1, 7], [7, 3, 2, 5, 6, 1, 4, 8, 9], [1, 5, 9, 4, 7, 8, 2, 3, 6]]}, {"id": "p14", "num": 14, "type": "kakuro", "title": "Puzzle 14 \u2014 Expert Kakuro (10\u00d710)", "level": "Expert", "size": 10, "mask": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 1, 0, 0, 1, 1, 1, 0, 0], [0, 1, 1, 1, 0, 1, 1, 1, 1, 0], [0, 0, 1, 1, 1, 1, 0, 1, 1, 1], [0, 1, 1, 0, 1, 1, 1, 0, 1, 1], [0, 1, 1, 1, 1, 0, 1, 1, 1, 0], [0, 0, 1, 1, 1, 1, 1, 0, 1, 1], [0, 1, 1, 0, 1, 1, 1, 1, 1, 1], [0, 1, 1, 1, 1, 0, 1, 1, 1, 0], [0, 0, 1, 1, 0, 0, 0, 1, 1, 0]], "hClues": {"1,0": 9, "1,4": 23, "2,0": 24, "2,4": 22, "3,1": 15, "3,6": 14, "4,0": 4, "4,3": 24, "4,7": 4, "5,0": 24, "5,5": 13, "6,1": 20, "6,7": 4, "7,0": 15, "7,3": 35, "8,0": 15, "8,5": 23, "9,1": 6, "9,6": 7}, "vClues": {"0,1": 9, "3,1": 9, "6,1": 16, "0,2": 45, "1,3": 9, "4,3": 3, "7,3": 7, "2,4": 37, "0,5": 17, "5,5": 12, "0,6": 17, "3,6": 27, "0,7": 12, "4,7": 8, "6,7": 14, "1,8": 40, "2,9": 12, "5,9": 7}, "sol": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 8, 0, 0, 6, 9, 8, 0, 0], [0, 8, 9, 7, 0, 2, 8, 3, 9, 0], [0, 0, 7, 2, 5, 1, 0, 1, 4, 9], [0, 1, 3, 0, 7, 8, 9, 0, 1, 3], [0, 8, 5, 2, 9, 0, 3, 8, 2, 0], [0, 0, 2, 1, 6, 3, 8, 0, 3, 1], [0, 9, 6, 0, 8, 9, 1, 4, 7, 6], [0, 7, 1, 5, 2, 0, 6, 9, 8, 0], [0, 0, 4, 2, 0, 0, 0, 1, 6, 0]]}, {"id": "p15", "num": 15, "type": "calcudoku", "title": "Puzzle 15 \u2014 Expert Calcudoku (7\u00d77)", "level": "Expert", "size": 7, "cages": [{"cells": [[1, 5], [2, 5]], "target": 21, "op": "\u00d7"}, {"cells": [[6, 1], [6, 2], [5, 2]], "target": 12, "op": "\u00d7"}, {"cells": [[1, 3], [1, 2], [0, 3], [2, 3]], "target": 105, "op": "\u00d7"}, {"cells": [[0, 4], [0, 5], [0, 6], [1, 4]], "target": 168, "op": "\u00d7"}, {"cells": [[2, 2], [3, 2]], "target": 6, "op": "\u00f7"}, {"cells": [[2, 1], [1, 1]], "target": 3, "op": "-"}, {"cells": [[6, 0], [5, 0]], "target": 7, "op": "\u00f7"}, {"cells": [[2, 6], [1, 6], [3, 6], [4, 6]], "target": 140, "op": "\u00d7"}, {"cells": [[4, 5], [4, 4]], "target": 4, "op": "\u00f7"}, {"cells": [[4, 2], [4, 3]], "target": 10, "op": "\u00d7"}, {"cells": [[6, 5], [6, 6]], "target": 6, "op": "\u00d7"}, {"cells": [[5, 3], [5, 4]], "target": 2, "op": "-"}, {"cells": [[0, 1], [0, 2], [0, 0]], "target": 12, "op": "+"}, {"cells": [[5, 1], [4, 1], [4, 0]], "target": 16, "op": "+"}, {"cells": [[2, 0], [1, 0], [3, 0]], "target": 48, "op": "\u00d7"}, {"cells": [[6, 4], [6, 3]], "target": 9, "op": "+"}, {"cells": [[3, 4], [3, 3], [2, 4]], "target": 16, "op": "+"}, {"cells": [[3, 5]], "target": 2, "op": ""}, {"cells": [[5, 5], [5, 6]], "target": 15, "op": "\u00d7"}, {"cells": [[3, 1]], "target": 5, "op": ""}], "sol": [[5, 3, 4, 1, 7, 6, 2], [6, 1, 7, 5, 2, 3, 4], [2, 4, 1, 3, 6, 7, 5], [4, 5, 6, 7, 3, 2, 1], [3, 6, 5, 2, 1, 4, 7], [1, 7, 2, 6, 4, 5, 3], [7, 2, 3, 4, 5, 1, 6]]}, {"id": "p16", "num": 16, "type": "sudoku", "title": "Puzzle 16 \u2014 Expert Sudoku", "level": "Expert", "size": 9, "givens": [[0, 0, 3, 0, 0, 0, 0, 0, 0], [5, 0, 0, 0, 1, 0, 0, 3, 0], [4, 0, 7, 0, 0, 0, 0, 2, 0], [0, 0, 0, 0, 0, 2, 0, 0, 5], [0, 0, 0, 4, 0, 0, 8, 0, 0], [0, 8, 0, 0, 0, 3, 0, 6, 0], [0, 0, 9, 5, 8, 0, 0, 0, 4], [0, 3, 0, 0, 0, 4, 6, 0, 0], [6, 0, 0, 0, 0, 7, 2, 0, 0]], "sol": [[1, 6, 3, 2, 4, 5, 7, 8, 9], [5, 2, 8, 7, 1, 9, 4, 3, 6], [4, 9, 7, 6, 3, 8, 5, 2, 1], [3, 1, 6, 8, 7, 2, 9, 4, 5], [9, 5, 2, 4, 6, 1, 8, 7, 3], [7, 8, 4, 9, 5, 3, 1, 6, 2], [2, 7, 9, 5, 8, 6, 3, 1, 4], [8, 3, 5, 1, 2, 4, 6, 9, 7], [6, 4, 1, 3, 9, 7, 2, 5, 8]]}]};
+
+const STORAGE_KEY = 'tk_puzzle_studio_16_v1';
+const DIFF_ORDER = ['Easy', 'Medium', 'Hard', 'Expert'];
+const GAME_META = {
+  sudoku: {
+    name: 'Sudoku',
+    tagline: '9×9 Classic Logic Grids',
+    desc: 'Fill every row, column, and 3×3 box with digits 1–9 without repeating. 8 handcrafted puzzles across all 4 levels.',
+    icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>'
+  },
+  kakuro: {
+    name: 'Kakuro',
+    tagline: '5×5 to 10×10 Cross-Sums',
+    desc: 'Crossword-style number puzzles. Fill white runs with unique digits 1–9 that add up to each diagonal clue.',
+    icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="3" x2="12" y2="12"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg>'
+  },
+  calcudoku: {
+    name: 'Calcudoku',
+    tagline: '4×4 to 7×7 Math Cages',
+    desc: 'Combine Latin-square logic with arithmetic (+, −, ×, ÷) to hit the target inside every bold-bordered cage.',
+    icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h4M9 6v4M14 9h4M7 16l3-3m0 3l-3-3M14 15h4"/></svg>'
+  }
+};
+
+let state = {
+  view: 'home',          // 'home' | 'difficulty' | 'play'
+  selectedGame: 'sudoku',
+  activeIdx: 0,
+  notesMode: false,
+  soundOn: true,
+  selected: null,
+  elapsed: 0,
+  boards: {},
+  notes: {},
+  solved: {}
+};
+
+let timerInterval = null;
+let audioCtx = null;
+
+function playTone(freq, dur, type = 'sine', vol = 0.06) {
+  if (!state.soundOn) return;
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function playWinChime() {
+  playTone(523.25, 0.12);
+  setTimeout(() => playTone(659.25, 0.12), 110);
+  setTimeout(() => playTone(783.99, 0.25), 220);
+}
+
+function saveState() {
+  try {
+    const serializable = {
+      activeIdx: state.activeIdx,
+      selectedGame: state.selectedGame,
+      soundOn: state.soundOn,
+      boards: state.boards,
+      notes: state.notes,
+      solved: state.solved
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.activeIdx === 'number' && parsed.activeIdx >= 0 && parsed.activeIdx < PUZZLE_DATA.puzzles.length) {
+        state.activeIdx = parsed.activeIdx;
+      }
+      if (typeof parsed.selectedGame === 'string' && GAME_META[parsed.selectedGame]) {
+        state.selectedGame = parsed.selectedGame;
+      }
+      if (typeof parsed.soundOn === 'boolean') state.soundOn = parsed.soundOn;
+      if (parsed.boards) state.boards = parsed.boards;
+      if (parsed.notes) state.notes = parsed.notes;
+      if (parsed.solved) state.solved = parsed.solved;
+    }
+  } catch (e) {}
+}
+
+function ensurePuzzleState(p) {
+  const N = p.size;
+  if (!state.boards[p.id]) {
+    state.boards[p.id] = Array.from({ length: N }, (_, r) =>
+      Array.from({ length: N }, (_, c) => (p.type === 'sudoku' ? p.givens[r][c] : 0))
+    );
+  }
+  if (!state.notes[p.id]) {
+    state.notes[p.id] = Array.from({ length: N }, () => Array.from({ length: N }, () => []));
+  }
+}
+
+function currentPuzzle() {
+  return PUZZLE_DATA.puzzles[state.activeIdx] || PUZZLE_DATA.puzzles[0];
+}
+
+function isEditable(p, r, c) {
+  if (p.type === 'sudoku') return p.givens[r][c] === 0;
+  if (p.type === 'kakuro') return p.mask[r][c] === 1;
+  return true;
+}
+
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  state.elapsed = 0;
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    if (state.view === 'play') {
+      state.elapsed += 1;
+      updateTimerUI();
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function updateTimerUI() {
+  const m = String(Math.floor(state.elapsed / 60)).padStart(2, '0');
+  const s = String(state.elapsed % 60).padStart(2, '0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+}
+
+function setToast(msg, kind = '') {
+  const el = document.getElementById('statusToast');
+  el.textContent = msg;
+  el.className = 'status-toast' + (kind ? ' ' + kind : '');
+}
+
+function updateSolvedCounter() {
+  const total = PUZZLE_DATA.puzzles.length;
+  const count = PUZZLE_DATA.puzzles.filter(p => state.solved[p.id]).length;
+  document.getElementById('solvedCounter').textContent = `${count} / ${total} Solved`;
+}
+
+function switchView(newView) {
+  state.view = newView;
+  document.getElementById('homeView').classList.toggle('active', newView === 'home');
+  document.getElementById('difficultyView').classList.toggle('active', newView === 'difficulty');
+  document.getElementById('playView').classList.toggle('active', newView === 'play');
+  document.getElementById('timerDisplay').classList.toggle('visible', newView === 'play');
+
+  if (newView === 'home') {
+    stopTimer();
+    renderHome();
+  } else if (newView === 'difficulty') {
+    stopTimer();
+    renderDifficultyMenu();
+  } else if (newView === 'play') {
+    renderPlayView();
+  }
+  updateSolvedCounter();
+  document.getElementById('soundToggleBtn').textContent = state.soundOn ? 'Sound: ON' : 'Sound: OFF';
+}
+
+function openGameDifficulty(gameType) {
+  state.selectedGame = gameType;
+  saveState();
+  playTone(420, 0.04, 'sine', 0.03);
+  switchView('difficulty');
+}
+
+function launchPuzzle(idx) {
+  state.activeIdx = idx;
+  state.selectedGame = PUZZLE_DATA.puzzles[idx].type;
+  state.selected = null;
+  saveState();
+  playTone(520, 0.05, 'sine', 0.04);
+  startTimer();
+  switchView('play');
+  setToast('Select a cell to begin playing.');
+}
+
+function renderHome() {
+  const heroActions = document.getElementById('heroActions');
+  heroActions.innerHTML = '';
+  const hasAnyProgress = Object.keys(state.boards).length > 0;
+  if (hasAnyProgress) {
+    const p = currentPuzzle();
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'continue-btn';
+    btn.textContent = `Continue #${p.num} ${GAME_META[p.type].name} (${p.level})`;
+    btn.addEventListener('click', () => launchPuzzle(state.activeIdx));
+    heroActions.appendChild(btn);
+  }
+
+  const grid = document.getElementById('gameCardsGrid');
+  grid.innerHTML = '';
+
+  ['sudoku', 'kakuro', 'calcudoku'].forEach(type => {
+    const meta = GAME_META[type];
+    const items = PUZZLE_DATA.puzzles.filter(p => p.type === type);
+    const solvedCount = items.filter(p => state.solved[p.id]).length;
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'game-card';
+    card.innerHTML = `
+      <div class="game-card-top">
+        <div class="game-icon">${meta.icon}</div>
+        <span class="game-count-badge">${solvedCount} / ${items.length} Solved</span>
+      </div>
+      <div>
+        <h2>${meta.name}</h2>
+        <p style="color: var(--gold-400); font-weight: 600; font-size: 12px; margin-top: 2px;">${meta.tagline}</p>
+      </div>
+      <p>${meta.desc}</p>
+      <div class="game-card-footer">
+        <span>Select Difficulty</span>
+        <span>&rarr;</span>
+      </div>
+    `;
+    card.addEventListener('click', () => openGameDifficulty(type));
+    grid.appendChild(card);
+  });
+}
+
+function renderDifficultyMenu() {
+  const type = state.selectedGame;
+  const meta = GAME_META[type];
+  const items = PUZZLE_DATA.puzzles
+    .map((p, idx) => ({ p, idx }))
+    .filter(x => x.p.type === type);
+  const solvedCount = items.filter(x => state.solved[x.p.id]).length;
+
+  document.getElementById('submenuHeader').innerHTML = `
+    <div>
+      <h2>${meta.name} — Select Difficulty</h2>
+      <p>${meta.tagline} &bull; Choose a level from Easy to Expert</p>
+    </div>
+    <div class="progress-pill">${solvedCount} / ${items.length} Solved</div>
+  `;
+
+  const grid = document.getElementById('difficultyGrid');
+  grid.innerHTML = '';
+
+  DIFF_ORDER.forEach(level => {
+    const levelItems = items.filter(x => x.p.level === level);
+    if (levelItems.length === 0) return;
+
+    const card = document.createElement('div');
+    card.className = 'diff-card';
+    card.innerHTML = `
+      <div class="diff-header">
+        <span class="diff-badge diff-${level}">${level}</span>
+        <span style="font-size: 12px; color: var(--slate-400);">${levelItems.length} Puzzle${levelItems.length > 1 ? 's' : ''}</span>
+      </div>
+      <div class="diff-puzzles"></div>
+    `;
+
+    const listEl = card.querySelector('.diff-puzzles');
+    levelItems.forEach(({ p, idx }) => {
+      const isSolved = Boolean(state.solved[p.id]);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'diff-puzzle-btn';
+      btn.innerHTML = `
+        <div class="diff-puzzle-meta">
+          <span>Puzzle #${p.num}</span>
+          <span class="diff-puzzle-sub">${p.size}&times;${p.size} Grid</span>
+        </div>
+        <span class="play-pill ${isSolved ? 'solved' : ''}">${isSolved ? '&#10003; Solved' : 'Play &rarr;'}</span>
+      `;
+      btn.addEventListener('click', () => launchPuzzle(idx));
+      listEl.appendChild(btn);
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+function renderNumpad() {
+  const p = currentPuzzle();
+  const maxDigit = p.type === 'calcudoku' ? p.size : 9;
+  const pad = document.getElementById('numpad');
+  pad.innerHTML = '';
+  for (let d = 1; d <= maxDigit; d++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'num-btn';
+    b.textContent = String(d);
+    b.addEventListener('click', () => enterDigit(d));
+    pad.appendChild(b);
+  }
+  const clr = document.createElement('button');
+  clr.type = 'button';
+  clr.className = 'num-btn clear-btn';
+  clr.textContent = 'Clear';
+  clr.addEventListener('click', () => enterDigit(0));
+  pad.appendChild(clr);
+}
+
+function buildCageMap(p) {
+  const map = {};
+  const labels = {};
+  if (p.type !== 'calcudoku') return { map, labels };
+  p.cages.forEach((cg, idx) => {
+    let minR = 99, minC = 99;
+    cg.cells.forEach(([r, c]) => {
+      map[`${r},${c}`] = idx;
+      if (r < minR || (r === minR && c < minC)) {
+        minR = r; minC = c;
+      }
+    });
+    labels[`${minR},${minC}`] = `${cg.target}${cg.op}`;
+  });
+  return { map, labels };
+}
+
+function renderGrid(errorSet = null) {
+  const p = currentPuzzle();
+  ensurePuzzleState(p);
+  const N = p.size;
+  const grid = document.getElementById('puzzleGrid');
+  grid.className = `grid-wrap size-${N}`;
+  grid.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+  grid.style.gridTemplateRows = `repeat(${N}, 1fr)`;
+  grid.innerHTML = '';
+
+  const board = state.boards[p.id];
+  const notes = state.notes[p.id];
+  const { map: cageMap, labels: cageLabels } = buildCageMap(p);
+
+  const sel = state.selected;
+  const selVal = sel && board[sel.r][sel.c] !== 0 ? board[sel.r][sel.c] : null;
+
+  const fontSize = N <= 4 ? '28px' : N <= 6 ? '22px' : N === 7 ? '17px' : N <= 9 ? '18px' : '15px';
+
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.style.fontSize = fontSize;
+
+      if (p.type === 'kakuro' && p.mask[r][c] === 0) {
+        cell.classList.add('kakuro-block');
+        const hVal = p.hClues[`${r},${c}`];
+        const vVal = p.vClues[`${r},${c}`];
+        if (hVal !== undefined || vVal !== undefined) {
+          cell.innerHTML = `<svg class="kakuro-slash" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="0" x2="100" y2="100" stroke="#94a3b8" stroke-width="2"/></svg>`;
+          if (hVal !== undefined) {
+            const sp = document.createElement('span');
+            sp.className = 'kakuro-h';
+            sp.textContent = hVal;
+            cell.appendChild(sp);
+          }
+          if (vVal !== undefined) {
+            const sp = document.createElement('span');
+            sp.className = 'kakuro-v';
+            sp.textContent = vVal;
+            cell.appendChild(sp);
+          }
+        }
+        grid.appendChild(cell);
+        continue;
+      }
+
+      if (p.type === 'sudoku') {
+        if (c === 2 || c === 5) cell.classList.add('s-right');
+        if (r === 2 || r === 5) cell.classList.add('s-bottom');
+        if (p.givens[r][c] !== 0) cell.classList.add('given');
+        else if (board[r][c] !== 0) cell.classList.add('user-val');
+      } else {
+        if (board[r][c] !== 0) cell.classList.add('user-val');
+      }
+
+      if (p.type === 'calcudoku') {
+        const cid = cageMap[`${r},${c}`];
+        if (r === 0 || cageMap[`${r-1},${c}`] !== cid) cell.classList.add('k-top');
+        if (r === N - 1 || cageMap[`${r+1},${c}`] !== cid) cell.classList.add('k-bottom');
+        if (c === 0 || cageMap[`${r},${c-1}`] !== cid) cell.classList.add('k-left');
+        if (c === N - 1 || cageMap[`${r},${c+1}`] !== cid) cell.classList.add('k-right');
+        const lbl = cageLabels[`${r},${c}`];
+        if (lbl) {
+          const span = document.createElement('span');
+          span.className = 'cage-label';
+          span.textContent = lbl;
+          cell.appendChild(span);
+        }
+      }
+
+      if (sel) {
+        if (sel.r === r && sel.c === c) {
+          cell.classList.add('selected');
+        } else if (sel.r === r || sel.c === c) {
+          cell.classList.add('peer');
+        } else if (p.type === 'sudoku' && Math.floor(sel.r / 3) === Math.floor(r / 3) && Math.floor(sel.c / 3) === Math.floor(c / 3)) {
+          cell.classList.add('peer');
+        }
+        if (selVal && board[r][c] === selVal) {
+          cell.classList.add('same-num');
+        }
+      }
+
+      if (errorSet && errorSet.has(`${r},${c}`)) {
+        cell.classList.add('error');
+      }
+
+      const val = board[r][c];
+      if (val !== 0) {
+        const txt = document.createElement('span');
+        txt.textContent = String(val);
+        if (p.type === 'calcudoku') txt.style.marginTop = N >= 7 ? '10px' : '8px';
+        cell.appendChild(txt);
+      } else if (notes[r][c] && notes[r][c].length > 0) {
+        const ng = document.createElement('div');
+        ng.className = 'notes-grid';
+        for (let d = 1; d <= 9; d++) {
+          const nd = document.createElement('div');
+          nd.className = 'note-digit';
+          nd.textContent = notes[r][c].includes(d) ? String(d) : '';
+          ng.appendChild(nd);
+        }
+        cell.appendChild(ng);
+      }
+
+      cell.addEventListener('click', () => {
+        state.selected = { r, c };
+        playTone(320, 0.03, 'triangle', 0.03);
+        renderGrid();
+      });
+
+      grid.appendChild(cell);
+    }
+  }
+}
+
+function enterDigit(d) {
+  if (state.view !== 'play') return;
+  const p = currentPuzzle();
+  if (!state.selected) {
+    setToast('Tap a cell on the grid first.', 'warn');
+    return;
+  }
+  const { r, c } = state.selected;
+  if (!isEditable(p, r, c)) {
+    setToast('That cell is a fixed given clue.', 'warn');
+    return;
+  }
+  const maxDigit = p.type === 'calcudoku' ? p.size : 9;
+  if (d > maxDigit) return;
+
+  ensurePuzzleState(p);
+  const board = state.boards[p.id];
+  const notes = state.notes[p.id];
+
+  if (d === 0) {
+    board[r][c] = 0;
+    notes[r][c] = [];
+    playTone(220, 0.05);
+  } else if (state.notesMode) {
+    board[r][c] = 0;
+    const arr = notes[r][c];
+    const idx = arr.indexOf(d);
+    if (idx >= 0) arr.splice(idx, 1);
+    else arr.push(d);
+    playTone(440, 0.04, 'sine', 0.03);
+  } else {
+    board[r][c] = d;
+    notes[r][c] = [];
+    playTone(520, 0.05, 'sine', 0.04);
+  }
+
+  saveState();
+  renderGrid();
+  checkAutoWin();
+}
+
+function checkAutoWin() {
+  const p = currentPuzzle();
+  const N = p.size;
+  const board = state.boards[p.id];
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (p.type === 'kakuro' && p.mask[r][c] === 0) continue;
+      if (board[r][c] !== p.sol[r][c]) return false;
+    }
+  }
+  if (!state.solved[p.id]) {
+    state.solved[p.id] = true;
+    saveState();
+    updateSolvedCounter();
+  }
+  playWinChime();
+  const timeText = document.getElementById('timerDisplay').textContent;
+  document.getElementById('winMessage').textContent = `You solved "${p.title}" in ${timeText}!`;
+  const nextBtn = document.getElementById('nextPuzzleBtn');
+  nextBtn.style.display = state.activeIdx < PUZZLE_DATA.puzzles.length - 1 ? 'inline-flex' : 'none';
+  document.getElementById('winModal').classList.add('open');
+  setToast('Solved! All entries are 100% correct.', 'ok');
+  return true;
+}
+
+function checkSolution() {
+  const p = currentPuzzle();
+  const N = p.size;
+  const board = state.boards[p.id];
+  const errors = new Set();
+  let emptyCount = 0;
+
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (p.type === 'kakuro' && p.mask[r][c] === 0) continue;
+      if (board[r][c] === 0) {
+        emptyCount++;
+      } else if (board[r][c] !== p.sol[r][c]) {
+        errors.add(`${r},${c}`);
+      }
+    }
+  }
+
+  if (errors.size === 0 && emptyCount === 0) {
+    checkAutoWin();
+  } else if (errors.size > 0) {
+    playTone(180, 0.14, 'sawtooth', 0.05);
+    renderGrid(errors);
+    setToast(`${errors.size} cell(s) need another look (highlighted in red).`, 'warn');
+  } else {
+    playTone(460, 0.08);
+    setToast(`Everything filled so far is correct! ${emptyCount} cell(s) left.`, 'ok');
+  }
+}
+
+function giveHint() {
+  const p = currentPuzzle();
+  const N = p.size;
+  const board = state.boards[p.id];
+  const candidates = [];
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (!isEditable(p, r, c)) continue;
+      if (board[r][c] !== p.sol[r][c]) candidates.push({ r, c });
+    }
+  }
+  if (candidates.length === 0) {
+    setToast('Puzzle is already complete!', 'ok');
+    return;
+  }
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  board[pick.r][pick.c] = p.sol[pick.r][pick.c];
+  state.notes[p.id][pick.r][pick.c] = [];
+  state.selected = { r: pick.r, c: pick.c };
+  playTone(620, 0.08);
+  saveState();
+  renderGrid();
+  setToast('Hint revealed in the highlighted cell.', 'ok');
+  checkAutoWin();
+}
+
+function renderPlayHeaderInfo() {
+  const p = currentPuzzle();
+  document.getElementById('puzzleTitle').textContent = p.title;
+  document.getElementById('playPuzzleBadge').textContent = `Puzzle #${p.num} of 16 • ${p.level}`;
+  const rules = {
+    sudoku: 'Fill every row, column, and 3×3 box with digits 1–9.',
+    kakuro: 'Fill white cells (1–9) so each run sums to its clue with no repeats.',
+    calcudoku: `Fill digits 1–${p.size} with no repeats per row/column to match each cage.`
+  };
+  document.getElementById('puzzleRuleShort').textContent = rules[p.type];
+  const nb = document.getElementById('notesBtn');
+  nb.textContent = state.notesMode ? 'Notes: ON' : 'Notes: OFF';
+  nb.classList.toggle('active', state.notesMode);
+}
+
+function renderPlayView() {
+  renderPlayHeaderInfo();
+  renderNumpad();
+  renderGrid();
+}
+
+/* Navigation Listeners */
+document.getElementById('brandHomeBtn').addEventListener('click', () => switchView('home'));
+document.getElementById('backToHomeBtn').addEventListener('click', () => switchView('home'));
+document.getElementById('backToHomeFromPlayBtn').addEventListener('click', () => switchView('home'));
+document.getElementById('backToDiffBtn').addEventListener('click', () => {
+  state.selectedGame = currentPuzzle().type;
+  switchView('difficulty');
+});
+
+/* Control Listeners */
+document.getElementById('notesBtn').addEventListener('click', () => {
+  state.notesMode = !state.notesMode;
+  renderPlayHeaderInfo();
+  setToast(state.notesMode ? 'Pencil Notes mode ON.' : 'Normal number entry mode.');
+});
+
+document.getElementById('hintBtn').addEventListener('click', giveHint);
+document.getElementById('checkBtn').addEventListener('click', checkSolution);
+document.getElementById('clearCellBtn').addEventListener('click', () => enterDigit(0));
+
+document.getElementById('soundToggleBtn').addEventListener('click', () => {
+  state.soundOn = !state.soundOn;
+  saveState();
+  document.getElementById('soundToggleBtn').textContent = state.soundOn ? 'Sound: ON' : 'Sound: OFF';
+});
+
+document.getElementById('rulesBtn').addEventListener('click', () => {
+  document.getElementById('rulesModal').classList.add('open');
+});
+document.getElementById('closeRulesBtn').addEventListener('click', () => {
+  document.getElementById('rulesModal').classList.remove('open');
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  document.getElementById('resetModal').classList.add('open');
+});
+document.getElementById('cancelResetBtn').addEventListener('click', () => {
+  document.getElementById('resetModal').classList.remove('open');
+});
+document.getElementById('confirmResetBtn').addEventListener('click', () => {
+  const p = currentPuzzle();
+  delete state.boards[p.id];
+  delete state.notes[p.id];
+  delete state.solved[p.id];
+  ensurePuzzleState(p);
+  saveState();
+  startTimer();
+  document.getElementById('resetModal').classList.remove('open');
+  renderPlayView();
+  updateSolvedCounter();
+  setToast('Puzzle reset.');
+});
+
+document.getElementById('winToMenuBtn').addEventListener('click', () => {
+  document.getElementById('winModal').classList.remove('open');
+  state.selectedGame = currentPuzzle().type;
+  switchView('difficulty');
+});
+document.getElementById('nextPuzzleBtn').addEventListener('click', () => {
+  document.getElementById('winModal').classList.remove('open');
+  if (state.activeIdx < PUZZLE_DATA.puzzles.length - 1) {
+    launchPuzzle(state.activeIdx + 1);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (state.view !== 'play') return;
+  if (document.querySelector('.modal-backdrop.open')) return;
+  if (e.key >= '1' && e.key <= '9') {
+    enterDigit(Number(e.key));
+  } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
+    enterDigit(0);
+  } else if (e.key.toLowerCase() === 'n') {
+    state.notesMode = !state.notesMode;
+    renderPlayHeaderInfo();
+  } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+    e.preventDefault();
+    const p = currentPuzzle();
+    const N = p.size;
+    let r = state.selected ? state.selected.r : 0;
+    let c = state.selected ? state.selected.c : 0;
+    if (e.key === 'ArrowUp') r = (r - 1 + N) % N;
+    if (e.key === 'ArrowDown') r = (r + 1) % N;
+    if (e.key === 'ArrowLeft') c = (c - 1 + N) % N;
+    if (e.key === 'ArrowRight') c = (c + 1) % N;
+    state.selected = { r, c };
+    renderGrid();
+  }
+});
+
+loadState();
+switchView('home');
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
